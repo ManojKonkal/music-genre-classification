@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music Genre Classifier</title>
+</head>
+<body>
+    <h2>Upload Audio File</h2>
+    <input type="file" id="audioFile">
+    <button onclick="sendFile()">Predict Genre</button>
+
+    <h3 id="result"></h3>
+
+    <script>
+        async function sendFile() {
+            const fileInput = document.getElementById("audioFile");
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            const res = await fetch("http://localhost:8000/predict", {
+                method: "POST",
+                body: formData,
+            });
+
+            const data = await res.json();
+            document.getElementById("result").innerText =
+                "Predicted Genre: " + data.predicted_genre;
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Genre Classifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: drift 20s linear infinite;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            background: rgba(20, 20, 30, 0.9);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(138, 43, 226, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        h2 {
+            color: #c77dff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(199, 125, 255, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            color: #b8b8d1;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .upload-area {
+            border: 3px dashed #9d4edd;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            background: rgba(138, 43, 226, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: #c77dff;
+            background: rgba(138, 43, 226, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.4);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            color: #c77dff;
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #9d4edd 0%, #c77dff 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.5);
+            margin-top: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(138, 43, 226, 0.7);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            background: rgba(138, 43, 226, 0.15);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .result h3 {
+            color: #c77dff;
+            font-size: 1.8em;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(199, 125, 255, 0.5);
+        }
+
+        .loading {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(138, 43, 226, 0.2);
+            border-top: 4px solid #c77dff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .music-notes {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.1;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .note1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .note2 { top: 20%; right: 15%; animation-delay: 0.5s; }
+        .note3 { bottom: 15%; left: 15%; animation-delay: 1s; }
+        .note4 { bottom: 20%; right: 10%; animation-delay: 1.5s; }
+    </style>
+</head>
+<body>
+    <div class="music-notes note1">🎵</div>
+    <div class="music-notes note2">🎶</div>
+    <div class="music-notes note3">🎵</div>
+    <div class="music-notes note4">🎶</div>
+
+    <div class="container">
+        <h2>🎧 Music Genre Classifier</h2>
+        <p class="subtitle">Discover the genre of your favorite tracks</p>
+
+        <div class="upload-area" onclick="document.getElementById('audioFile').click()">
+            <div class="upload-icon">🎵</div>
+            <p style="color: #667eea; font-size: 1.2em; font-weight: bold;">Click to Upload Audio File</p>
+            <p style="color: #999; margin-top: 10px;">Supports MP3, WAV, and more</p>
+            <div class="file-name" id="fileName"></div>
+        </div>
+
+        <input type="file" id="audioFile" accept="audio/*">
+        
+        <button id="predictBtn" onclick="sendFile()" disabled>
+            🎬 Predict Genre
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="color: #667eea; margin-top: 15px;">Analyzing your music...</p>
+        </div>
+
+        <div class="result" id="result">
+            <h3>Upload a file to begin</h3>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("audioFile");
+        const fileName = document.getElementById("fileName");
+        const predictBtn = document.getElementById("predictBtn");
+        const resultDiv = document.getElementById("result");
+        const loadingDiv = document.getElementById("loading");
+
+        fileInput.addEventListener("change", function() {
+            if (this.files && this.files[0]) {
+                fileName.textContent = "📁 " + this.files[0].name;
+                predictBtn.disabled = false;
+            } else {
+                fileName.textContent = "";
+                predictBtn.disabled = true;
+            }
+        });
+
+        async function sendFile() {
+            if (!fileInput.files[0]) return;
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            predictBtn.disabled = true;
+            loadingDiv.classList.add("show");
+            resultDiv.classList.remove("show");
+
+            try {
+                const res = await fetch("http://localhost:8000/predict", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const data = await res.json();
+                
+                loadingDiv.classList.remove("show");
+                resultDiv.innerHTML = `<h3>🎸 Genre: ${data.predicted_genre}</h3>`;
+                resultDiv.classList.add("show");
+            } catch (error) {
+                loadingDiv.classList.remove("show");
+                resultDiv.innerHTML = `<h3 style="color: #e74c3c;">❌ Error: ${error.message}</h3>`;
+                resultDiv.classList.add("show");
+            } finally {
+                predictBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
